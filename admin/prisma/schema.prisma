@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Student {
+  id           String    @id @default(cuid())
+  name         String
+  email        String?   @unique
+  phone        String?   @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  attempts     Attempt[]
+}
+
+model Subject {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  createdAt DateTime   @default(now())
+  questions Question[]
+  attempts  Attempt[]
+}
+
+model Question {
+  id           String   @id @default(cuid())
+  subjectId    String
+  subject      Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  text         String
+  options      Json     // string[] of 4 options
+  correctIndex Int
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
+model Attempt {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subjectId String
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  score     Int
+  total     Int
+  answers   Json     // number[] selected option index per question
+  createdAt DateTime @default(now())
+}
